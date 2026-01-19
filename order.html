@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Order Summary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+
+<style>
+body{
+  margin:0;
+  background:linear-gradient(135deg,#2b000f,#5c0a2e,#8e1446);
+  font-family:Segoe UI;
+  color:white;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+.box{
+  max-width:750px;
+  width:100%;
+  background:rgba(0,0,0,.6);
+  border-radius:20px;
+  padding:25px;
+}
+h2,h3{text-align:center}
+hr{border:none;height:1px;background:#ff5f9e;margin:15px 0}
+.row{margin-bottom:8px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+th,td{
+  border-bottom:1px solid #ff7bbd55;
+  padding:8px;
+  text-align:center;
+}
+.actions{
+  margin-top:25px;
+  display:flex;
+  justify-content:space-between;
+}
+button{
+  padding:12px 20px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  cursor:pointer;
+}
+.cancel{background:#555}
+.proceed{background:linear-gradient(135deg,#ff2f92,#ff7bbd)}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Shree Datarekha Enterprises</h2>
+  <h3>Order Summary</h3>
+  <hr>
+
+  <div id="customer"></div>
+
+  <hr>
+  <h3>Products</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>GST</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody id="products"></tbody>
+  </table>
+
+  <hr>
+  <div id="total"></div>
+
+  <div class="actions">
+    <button class="cancel" onclick="cancelOrder()">Cancel</button>
+    <button class="proceed" onclick="proceedOrder()">Proceed Order</button>
+  </div>
+</div>
+
+<script>
+/* ===== GET DATA ===== */
+const bill = JSON.parse(localStorage.getItem("billData"));
+const order = JSON.parse(localStorage.getItem("currentOrder"));
+
+/* SAFETY CHECK */
+if(!bill || !order || !order.cart || order.cart.length === 0){
+  alert("Order data missing");
+  window.location.href = "billing.html";
+}
+
+/* DATE FORMAT */
+const formatDate = d => {
+  const date = new Date(d);
+  return date.getDate().toString().padStart(2,'0') + "/" +
+         (date.getMonth()+1).toString().padStart(2,'0') + "/" +
+         date.getFullYear();
+};
+
+/* CUSTOMER DETAILS */
+document.getElementById("customer").innerHTML = `
+  <div class="row"><b>Bill No:</b> ${bill.billNo}</div>
+  <div class="row"><b>Date:</b> ${formatDate(bill.date)}</div>
+  <div class="row"><b>Name:</b> ${bill.customerName}</div>
+  <div class="row"><b>Contact:</b> ${bill.contact}</div>
+  <div class="row"><b>Address:</b> ${bill.address}</div>
+  <div class="row"><b>Customer ID:</b> ${bill.customerId}</div>
+`;
+
+/* PRODUCTS */
+let totalQty = 0;
+let rows = "";
+
+order.cart.forEach(i=>{
+  const gstAmount = i.total * 0; // temporary 18% GST
+  totalQty += i.qty;
+
+  rows += `
+    <tr>
+      <td>${i.name}</td>
+      <td>${i.qty}</td>
+      <td>₹${i.price}</td>
+      <td>₹${gstAmount.toFixed(2)}</td>
+      <td>₹${(i.total + gstAmount).toFixed(2)}</td>
+    </tr>
+  `;
+});
+
+document.getElementById("products").innerHTML = rows;
+
+/* TOTALS */
+document.getElementById("total").innerHTML = `
+  <b>Total Qty:</b> ${totalQty}<br>
+  <b>Total Amount:</b> ₹${order.grandTotal.toFixed(2)}
+`;
+
+/* ACTIONS */
+function cancelOrder(){
+  localStorage.removeItem("currentOrder");
+  window.location.href="billing.html";
+}
+
+function proceedOrder(){
+  window.location.href = "proceed.html";
+}
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

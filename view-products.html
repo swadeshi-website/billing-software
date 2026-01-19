@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Products | Shree Datarekha Enterprises</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#2b0018,#0b0006);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:95%;
+    max-width:900px;
+    background:rgba(255,20,147,0.18);
+    backdrop-filter:blur(14px);
+    border-radius:26px;
+    padding:30px;
+    box-shadow:0 35px 80px rgba(0,0,0,0.75);
+}
+
+.title{
+    text-align:center;
+    color:white;
+    font-size:26px;
+    font-weight:700;
+}
+
+.subtitle{
+    text-align:center;
+    color:#ff9fcf;
+    margin-top:6px;
+    font-size:14px;
+}
+
+hr{
+    margin:22px 0;
+    border:none;
+    height:1px;
+    background:rgba(255,255,255,0.25);
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+}
+
+th, td{
+    padding:12px;
+    text-align:center;
+    font-size:14px;
+}
+
+th{
+    background:rgba(0,0,0,0.6);
+    color:#ffd3ea;
+}
+
+td{
+    background:rgba(0,0,0,0.35);
+    color:white;
+}
+
+.empty{
+    text-align:center;
+    padding:25px;
+    color:#ffd3ea;
+    font-size:14px;
+}
+
+.back{
+    margin-top:20px;
+    width:200px;
+    padding:13px;
+    border:none;
+    border-radius:16px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(135deg,#000,#2b0020);
+    display:block;
+    margin-left:auto;
+    margin-right:auto;
+}
+
+@media(max-width:480px){
+    .title{font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">Shree Datarekha Enterprises</div>
+    <div class="subtitle">View All Products</div>
+
+    <hr>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>GST</th>
+                    <th>SGST</th>
+                    <th>Group</th>
+                    <th>Sub-Group</th>
+                </tr>
+            </thead>
+            <tbody id="productTable">
+                <!-- Data loads here -->
+            </tbody>
+        </table>
+    </div>
+
+    <button class="back" onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+function loadProducts(){
+    const table = document.getElementById("productTable");
+    const products = JSON.parse(localStorage.getItem("products")) || [];
+
+    table.innerHTML = "";
+
+    if(products.length === 0){
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">No products available yet.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    products.forEach(p => {
+        const row = `
+            <tr>
+                <td>${p.productId}</td>
+                <td>${p.name}</td>
+                <td>${p.price}</td>
+                <td>${p.qty}</td>
+                <td>${p.gst}%</td>
+                <td>${p.sgst}%</td>
+                <td>${p.group}</td>
+                <td>${p.subGroup}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+function goBack(){
+    window.location.href = "products.html";
+}
+
+loadProducts();
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

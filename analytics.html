@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Analytics | Shree Datarekha Enterprises</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:linear-gradient(135deg,#1b0010,#3a0921,#5c1235);
+  color:white;
+  padding:20px;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+}
+h1{
+  text-align:center;
+  margin-bottom:10px;
+}
+.subtitle{
+  text-align:center;
+  color:#ffb3d9;
+  margin-bottom:25px;
+}
+
+/* ===== DASHBOARD CARDS ===== */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.card{
+  background:rgba(0,0,0,.6);
+  border-radius:18px;
+  padding:18px;
+}
+.card h3{
+  margin:0;
+  font-size:15px;
+  color:#ff9fcf;
+}
+.card .value{
+  font-size:26px;
+  font-weight:bold;
+  margin-top:6px;
+}
+
+/* ===== SECTIONS ===== */
+.section{
+  margin-top:35px;
+}
+.section h2{
+  margin-bottom:12px;
+  border-left:5px solid #ff5f9e;
+  padding-left:10px;
+}
+
+/* ===== TABLE ===== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:rgba(0,0,0,.6);
+  border-radius:15px;
+  overflow:hidden;
+}
+th,td{
+  padding:10px;
+  text-align:center;
+}
+th{
+  background:#ff5f9e33;
+}
+tr:not(:last-child){
+  border-bottom:1px solid #ff7bbd44;
+}
+
+/* EMPTY */
+.empty{
+  text-align:center;
+  padding:20px;
+  color:#ffb3d9;
+}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📊 Sales Analytics</h1>
+<div class="subtitle">Shree Datarekha Enterprises</div>
+
+<!-- DASHBOARD -->
+<div class="cards">
+  <div class="card">
+    <h3>Total Sales</h3>
+    <div class="value" id="totalSales">₹0</div>
+  </div>
+  <div class="card">
+    <h3>Total Bills</h3>
+    <div class="value" id="totalBills">0</div>
+  </div>
+  <div class="card">
+    <h3>Total Quantity Sold</h3>
+    <div class="value" id="totalQty">0</div>
+  </div>
+  <div class="card">
+    <h3>Total Customers</h3>
+    <div class="value" id="totalCustomers">0</div>
+  </div>
+</div>
+
+<!-- MONTHLY -->
+<div class="section">
+  <h2>This Month Summary</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Monthly Sales</h3>
+      <div class="value" id="monthSales">₹0</div>
+    </div>
+    <div class="card">
+      <h3>Monthly Bills</h3>
+      <div class="value" id="monthBills">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP CUSTOMER -->
+<div class="section">
+  <h2>Top Customer</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Contact</th>
+        <th>Total Purchase</th>
+      </tr>
+    </thead>
+    <tbody id="topCustomer"></tbody>
+  </table>
+</div>
+
+<!-- TOP PRODUCT -->
+<div class="section">
+  <h2>Top Selling Product</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Total Qty</th>
+        <th>Total Amount</th>
+      </tr>
+    </thead>
+    <tbody id="topProduct"></tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+const bills = JSON.parse(localStorage.getItem("savedBills")) || [];
+
+if(bills.length === 0){
+  document.querySelector(".container").innerHTML +=
+    `<div class="empty">No data available yet</div>`;
+}
+
+/* ===== OVERALL ===== */
+let totalSales = 0;
+let totalQty = 0;
+let customers = new Set();
+
+/* ===== MONTH ===== */
+const now = new Date();
+let monthSales = 0;
+let monthBills = 0;
+
+/* ===== MAPS ===== */
+let customerMap = {};
+let productMap = {};
+
+bills.forEach(b=>{
+  totalSales += b.totals.totalAmount;
+  totalQty += b.totals.totalQty;
+  customers.add(b.customerId);
+
+  const billDate = new Date(b.date);
+  if(billDate.getMonth() === now.getMonth() &&
+     billDate.getFullYear() === now.getFullYear()){
+    monthSales += b.totals.totalAmount;
+    monthBills++;
+  }
+
+  // CUSTOMER MAP
+  if(!customerMap[b.customerId]){
+    customerMap[b.customerId] = {
+      name: b.customerName,
+      contact: b.contact,
+      amount: 0
+    };
+  }
+  customerMap[b.customerId].amount += b.totals.totalAmount;
+
+  // PRODUCT MAP
+  b.items.forEach(i=>{
+    if(!productMap[i.name]){
+      productMap[i.name] = { qty:0, amount:0 };
+    }
+    productMap[i.name].qty += i.qty;
+    productMap[i.name].amount += i.amount;
+  });
+});
+
+/* SET VALUES */
+document.getElementById("totalSales").innerText = "₹"+totalSales.toFixed(2);
+document.getElementById("totalBills").innerText = bills.length;
+document.getElementById("totalQty").innerText = totalQty;
+document.getElementById("totalCustomers").innerText = customers.size;
+
+document.getElementById("monthSales").innerText = "₹"+monthSales.toFixed(2);
+document.getElementById("monthBills").innerText = monthBills;
+
+/* TOP CUSTOMER */
+const topCust = Object.values(customerMap)
+  .sort((a,b)=>b.amount-a.amount)[0];
+
+document.getElementById("topCustomer").innerHTML = topCust
+? `<tr>
+     <td>${topCust.name}</td>
+     <td>${topCust.contact}</td>
+     <td>₹${topCust.amount.toFixed(2)}</td>
+   </tr>`
+: `<tr><td colspan="3" class="empty">No data</td></tr>`;
+
+/* TOP PRODUCT */
+const topProd = Object.entries(productMap)
+  .sort((a,b)=>b[1].qty-a[1].qty)[0];
+
+document.getElementById("topProduct").innerHTML = topProd
+? `<tr>
+     <td>${topProd[0]}</td>
+     <td>${topProd[1].qty}</td>
+     <td>₹${topProd[1].amount.toFixed(2)}</td>
+   </tr>`
+: `<tr><td colspan="3" class="empty">No data</td></tr>`;
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

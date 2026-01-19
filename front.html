@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Billing | Front</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#2b0018,#0b0006);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container{
+  width:520px;
+  max-width:95%;
+  background:rgba(255,20,147,0.18);
+  backdrop-filter:blur(16px);
+  border-radius:28px;
+  padding:36px 32px;
+  box-shadow:0 40px 90px rgba(0,0,0,0.8);
+}
+
+.title{
+  text-align:center;
+  color:white;
+  font-size:28px;
+  font-weight:700;
+}
+
+.subtitle{
+  text-align:center;
+  color:#ff9fcf;
+  margin-top:6px;
+  font-size:14px;
+}
+
+hr{
+  margin:22px 0;
+  border:none;
+  height:1px;
+  background:rgba(255,255,255,0.25);
+}
+
+/* FORM */
+.form-group{
+  margin-bottom:14px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  color:#ffd3ea;
+}
+
+input, select{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+/* ADD BUTTON */
+.add-btn{
+  margin-top:10px;
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:18px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#ff1493,#b0005c);
+  box-shadow:0 12px 30px rgba(255,20,147,0.6);
+}
+
+/* TABLE */
+.table{
+  margin-top:18px;
+  width:100%;
+  border-collapse:collapse;
+  color:white;
+  font-size:14px;
+}
+
+.table th{
+  background:rgba(0,0,0,0.6);
+  padding:10px;
+}
+
+.table td{
+  background:rgba(0,0,0,0.35);
+  padding:8px;
+  text-align:center;
+}
+
+.delete{
+  cursor:pointer;
+  color:#ff6b9c;
+  font-weight:bold;
+}
+
+/* TOTAL */
+.total{
+  margin-top:16px;
+  text-align:right;
+  color:white;
+  font-size:18px;
+  font-weight:600;
+}
+
+/* BUTTONS */
+.order{
+  margin-top:18px;
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:18px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#00c853,#009624);
+}
+
+.back{
+  margin-top:14px;
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:18px;
+  font-size:15px;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#000,#2b0020);
+}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="title">Billing</div>
+  <div class="subtitle">Select Products</div>
+
+  <hr>
+
+  <!-- SEARCH PRODUCT -->
+  <div class="form-group">
+    <label>Search Product</label>
+    <input type="text" id="search" placeholder="Type product name..." oninput="filterProducts()">
+  </div>
+
+  <div class="form-group">
+    <label>Select Product</label>
+    <select id="productSelect"></select>
+  </div>
+
+  <div class="form-group">
+    <label>Quantity</label>
+    <input type="number" id="qty" min="1" value="1">
+  </div>
+
+  <button class="add-btn" onclick="addItem()">Add Product</button>
+
+  <!-- CART TABLE -->
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>❌</th>
+      </tr>
+    </thead>
+    <tbody id="cart"></tbody>
+  </table>
+
+  <div class="total">Total Amount: ₹ <span id="grandTotal">0</span></div>
+
+  <button class="order" onclick="goOrder()">Proceed Order</button>
+  <button class="back" onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let filtered = [...products];
+let cart = [];
+let grandTotal = 0;
+
+const productSelect = document.getElementById("productSelect");
+const cartBody = document.getElementById("cart");
+const totalSpan = document.getElementById("grandTotal");
+
+/* Load products */
+function loadProducts(list){
+  productSelect.innerHTML = '<option value="">Select product</option>';
+  list.forEach((p, i)=>{
+    const opt = document.createElement("option");
+    opt.value = products.indexOf(p);
+    opt.textContent = p.name;
+    productSelect.appendChild(opt);
+  });
+}
+
+/* Search filter */
+function filterProducts(){
+  const key = document.getElementById("search").value.toLowerCase();
+  filtered = products.filter(p => p.name.toLowerCase().includes(key));
+  loadProducts(filtered);
+}
+
+/* Add item */
+function addItem(){
+  const index = productSelect.value;
+  const qty = Number(document.getElementById("qty").value);
+
+  if(index === "" || qty <= 0){
+    alert("Select product & valid quantity");
+    return;
+  }
+
+  const p = products[index];
+  const total = p.price * qty;
+
+  cart.push({ name:p.name, qty, price:p.price, total });
+  grandTotal += total;
+
+  renderCart();
+}
+
+/* Render cart */
+function renderCart(){
+  cartBody.innerHTML = "";
+  cart.forEach((item, i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.qty}</td>
+      <td>₹${item.price}</td>
+      <td>₹${item.total}</td>
+      <td class="delete" onclick="removeItem(${i})">❌</td>
+    `;
+    cartBody.appendChild(tr);
+  });
+
+  totalSpan.textContent = grandTotal;
+  localStorage.setItem("currentOrder", JSON.stringify({cart, grandTotal}));
+}
+
+/* Delete item */
+function removeItem(i){
+  grandTotal -= cart[i].total;
+  cart.splice(i,1);
+  renderCart();
+}
+
+/* Navigation */
+function goOrder(){
+  if(cart.length === 0){
+    alert("Add at least one product");
+    return;
+  }
+  window.location.href = "order.html";
+}
+
+function goBack(){
+  window.location.href = "billing.html";
+}
+
+/* Init */
+loadProducts(products);
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

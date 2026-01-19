@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reports | Shree Datarekha Enterprises</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #2b000f, #5c0a2e, #8e1446);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      padding: 20px;
+    }
+
+    .report-box {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 22px;
+      padding: 35px 25px;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(255, 20, 100, 0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #ff2f92, #ff7bbd);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(255, 100, 170, 0.8);
+    }
+    /* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="report-box">
+
+    <h1>Reports</h1>
+
+    <button class="btn" onclick="goBills()">Analytics</button>
+    <button class="btn" onclick="goProducts()">Products</button>
+
+  </div>
+
+  <script>
+    function goBills() {
+      window.location.href = "analytics.html";
+    }
+
+    function goProducts() {
+      window.location.href = "view-products.html";
+    }
+  </script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

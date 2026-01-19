@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bills | Shree Datarekha Enterprises</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI, Arial;
+  background: linear-gradient(135deg,#2b0018,#0b0006);
+  color:white;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.container{
+  max-width:1000px;
+  width:100%;
+  background:rgba(0,0,0,0.65);
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.search-group{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.search-group input{
+  flex:1;
+  padding:10px 14px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  font-size:15px;
+  background:rgba(255,255,255,0.15);
+  color:white;
+}
+
+.search-group input::placeholder{
+  color:#ddd;
+}
+
+#billTable{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+
+#billTable th, #billTable td{
+  padding:12px;
+  border:1px solid #444;
+  text-align:left;
+  font-size:14px;
+}
+
+#billTable th{
+  background:rgba(0,0,0,0.5);
+  color:#ffc0e8;
+}
+
+.view-btn{
+  padding:6px 14px;
+  background:#ff1493;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  color:white;
+}
+
+.bill-details{
+  margin-top:10px;
+  padding:12px;
+  background:rgba(255,255,255,0.08);
+  border-radius:10px;
+  display:none;
+  color:white;
+  font-size:14px;
+}
+
+.bill-details table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:8px;
+}
+
+.bill-details th, .bill-details td{
+  border:1px solid #555;
+  padding:8px;
+}
+
+.bill-details th{
+  background:rgba(0,0,0,0.5);
+  color:#ffd3ea;
+}
+
+/* Responsive */
+@media(max-width:600px){
+  .search-group{flex-direction:column;}
+}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <h1>Bills</h1>
+
+  <!-- Search -->
+  <div class="search-group">
+    <input type="text" id="searchName" placeholder="Search by Customer Name" oninput="applyFilter()">
+    <input type="text" id="searchContact" placeholder="Search by Contact" oninput="applyFilter()">
+    <input type="text" id="searchDate" placeholder="Search by Date (dd/mm/yyyy)" oninput="applyFilter()">
+  </div>
+
+  <!-- Table of Bills -->
+  <table id="billTable">
+    <thead>
+      <tr>
+        <th>Bill ID</th>
+        <th>Date</th>
+        <th>Customer Name</th>
+        <th>Contact</th>
+        <th>Total Amount</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody id="billBody"></tbody>
+  </table>
+</div>
+
+<script>
+// === Load saved bills from localStorage ===
+let savedBills = JSON.parse(localStorage.getItem("savedBills")) || [];
+
+/**
+ * Format date for display if stored in ISO
+ * Accepts either ISO or string
+ */
+function formatDisplayDate(dStr){
+  const d = new Date(dStr);
+  return d.getDate().toString().padStart(2,"0") + "/"
+       + (d.getMonth()+1).toString().padStart(2,"0") + "/"
+       + d.getFullYear();
+}
+
+/**
+ * Build bill row (summary)
+ */
+function buildBillRow(bill, index){
+  return `
+    <tr>
+      <td>${bill.billId}</td>
+      <td>${formatDisplayDate(bill.date)}</td>
+      <td>${bill.customerName}</td>
+      <td>${bill.contact}</td>
+      <td>₹${bill.totals.totalAmount.toFixed(2)}</td>
+      <td><button class="view-btn" onclick="toggleDetails(${index})">View</button></td>
+    </tr>
+    <tr class="bill-details" id="details-${index}">
+      <td colspan="6">
+        <b>Customer Details:</b><br>
+        Name: ${bill.customerName}<br>
+        Contact: ${bill.contact}<br>
+        Address: ${bill.address}<br>
+        Customer ID: ${bill.customerId}<br><br>
+
+        <b>Products:</b>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th><th>Qty</th><th>Price</th><th>GST</th><th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bill.items.map(i=>`
+              <tr>
+                <td>${i.name}</td>
+                <td>${i.qty}</td>
+                <td>₹${i.price}</td>
+                <td>₹${i.gst.toFixed(2)}</td>
+                <td>₹${i.amount.toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div style="margin-top:10px">
+          <b>Total Qty:</b> ${bill.totals.totalQty}<br>
+          <b>Total Amount:</b> ₹${bill.totals.totalAmount.toFixed(2)}
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+/**
+ * Render bills to table
+ */
+function renderBills(list){
+  const body = document.getElementById("billBody");
+  if(list.length === 0){
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#ff9fcf">No bills found.</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map((b,i) => buildBillRow(b, i)).join("");
+}
+
+renderBills(savedBills);
+
+/**
+ * Toggle details visibility
+ */
+function toggleDetails(idx){
+  const details = document.getElementById(`details-${idx}`);
+  if(details.style.display === "table-row"){
+    details.style.display = "none";
+  } else {
+    details.style.display = "table-row";
+  }
+}
+
+/**
+ * Filter bills by three fields
+ */
+function applyFilter(){
+  const name = document.getElementById("searchName").value.toLowerCase();
+  const contact = document.getElementById("searchContact").value.toLowerCase();
+  const date = document.getElementById("searchDate").value.trim();
+
+  const filtered = savedBills.filter(b => {
+    const billDate = formatDisplayDate(b.date);
+    return (
+      (!name || b.customerName.toLowerCase().includes(name)) &&
+      (!contact || b.contact.toLowerCase().includes(contact)) &&
+      (!date || billDate === date)
+    );
+  });
+
+  renderBills(filtered);
+}
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | Shree Datarekha Enterprises</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#2b0018,#0b0006);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+/* ===== HEADER ===== */
+.header{
+    margin-top:60px;
+    text-align:center;
+}
+
+.header h1{
+    color:white;
+    font-size:28px;
+}
+
+.header p{
+    color:#ff9fcf;
+    margin-top:6px;
+}
+
+/* ===== LOGIN CARD ===== */
+.login-box{
+    margin-top:50px;
+    width:340px;
+    max-width:90%;
+    background:rgba(255,20,147,0.2);
+    backdrop-filter:blur(14px);
+    padding:35px 30px;
+    border-radius:22px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.7);
+    text-align:center;
+}
+
+.login-box h2{
+    color:#a8ffcf;
+    margin-bottom:20px;
+}
+
+.login-box input{
+    width:100%;
+    padding:12px;
+    border-radius:14px;
+    border:none;
+    outline:none;
+    margin-bottom:14px;
+    font-size:15px;
+}
+
+.login-box button{
+    width:100%;
+    padding:13px;
+    border-radius:16px;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    color:#004d2c;
+    background:linear-gradient(135deg,#9cffd8,#4cffb0);
+    transition:0.3s;
+}
+
+.login-box button:hover{
+    transform:translateY(-2px);
+}
+
+.error{
+    color:#ffdada;
+    margin-top:10px;
+    display:none;
+}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Shree Datarekha Enterprises</h1>
+    <p>Billing Software</p>
+</div>
+
+<div class="login-box">
+    <h2>Secure Login</h2>
+    <input type="password" id="code" placeholder="Enter Login Code">
+    <button onclick="login()">Login</button>
+    <div class="error" id="error">Wrong code</div>
+</div>
+
+<script>
+function login(){
+    if(document.getElementById("code").value==="1234"){
+        window.location.href="first.html";
+    }else{
+        document.getElementById("error").style.display="block";
+    }
+}
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Product | Shree Datarekha Enterprises</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#2b0018,#0b0006);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container{
+  width:460px;
+  max-width:95%;
+  background:rgba(255,20,147,0.18);
+  backdrop-filter:blur(14px);
+  border-radius:26px;
+  padding:35px 30px;
+  box-shadow:0 35px 80px rgba(0,0,0,0.75);
+}
+
+.title{
+  text-align:center;
+  color:white;
+  font-size:26px;
+  font-weight:700;
+}
+
+.subtitle{
+  text-align:center;
+  color:#ff9fcf;
+  margin-top:6px;
+  font-size:14px;
+}
+
+hr{
+  margin:22px 0;
+  border:none;
+  height:1px;
+  background:rgba(255,255,255,0.25);
+}
+
+.form-group{
+  margin-bottom:14px;
+}
+
+.form-group label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  color:#ffd3ea;
+}
+
+.form-group input{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+.buttons{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+
+.buttons button{
+  flex:1;
+  padding:14px;
+  border:none;
+  border-radius:16px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#ff1493,#b0005c);
+  box-shadow:0 10px 25px rgba(255,20,147,0.6);
+  transition:0.3s ease;
+}
+
+.buttons button:hover{
+  transform:translateY(-2px);
+}
+
+.back{
+  margin-top:18px;
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:16px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#000,#2b0020);
+}
+/* ================================
+   MOBILE FIRST RESET
+================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* Touch friendly buttons */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs mobile-friendly */
+input, select, textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Containers auto fit */
+.container, .page, .card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+}
+
+/* Tables responsive */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Hide scrollbar (still scrollable) */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="title">Shree Datarekha Enterprises</div>
+  <div class="subtitle">Add New Product</div>
+
+  <hr>
+
+  <div class="form-group">
+    <label>Product ID</label>
+    <input id="productId" type="text">
+  </div>
+
+  <div class="form-group">
+    <label>Product Name</label>
+    <input id="name" type="text">
+  </div>
+
+  <div class="form-group">
+    <label>Price</label>
+    <input id="price" type="number">
+  </div>
+
+  <div class="form-group">
+    <label>Quantity</label>
+    <input id="qty" type="number">
+  </div>
+
+  <div class="form-group">
+    <label>GST (%)</label>
+    <input id="gst" type="number">
+  </div>
+
+  <div class="form-group">
+    <label>SGST (%)</label>
+    <input id="sgst" type="number">
+  </div>
+
+  <div class="form-group">
+    <label>Group</label>
+    <input id="group" type="text">
+  </div>
+
+  <div class="form-group">
+    <label>Sub-Group</label>
+    <input id="subGroup" type="text">
+  </div>
+
+  <div class="buttons">
+    <button type="button" onclick="saveProduct(false)">Save</button>
+    <button type="button" onclick="saveProduct(true)">Save & Add More</button>
+  </div>
+
+  <button class="back" onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+function saveProduct(addMore){
+
+  const product = {
+    productId: document.getElementById("productId").value.trim(),
+    name: document.getElementById("name").value.trim(),
+    price: document.getElementById("price").value,
+    qty: document.getElementById("qty").value,
+    gst: document.getElementById("gst").value,
+    sgst: document.getElementById("sgst").value,
+    group: document.getElementById("group").value.trim(),
+    subGroup: document.getElementById("subGroup").value.trim(),
+    createdAt: new Date().toLocaleString()
+  };
+
+  // Validation
+  for(let key in product){
+    if(product[key] === ""){
+      alert("Please fill all fields");
+      return;
+    }
+  }
+
+  let products = JSON.parse(localStorage.getItem("products")) || [];
+
+  if(products.some(p => p.productId === product.productId)){
+    alert("Product ID already exists");
+    return;
+  }
+
+  products.push(product);
+  localStorage.setItem("products", JSON.stringify(products));
+
+  alert("Product saved successfully");
+
+  if(addMore){
+    document.querySelectorAll("input").forEach(i => i.value = "");
+  }else{
+    window.location.href = "view-product.html";
+  }
+}
+
+function goBack(){
+  window.location.href = "products.html";
+}
+</script>
+<script>
+/* ================================
+   UNIVERSAL MOBILE RESPONSIVE FIX
+================================ */
+
+/* Force full height (important for WebView apps) */
+function fixHeight() {
+  document.documentElement.style.height = window.innerHeight + "px";
+  document.body.style.minHeight = window.innerHeight + "px";
+}
+fixHeight();
+window.addEventListener("resize", fixHeight);
+
+/* Prevent accidental zoom on double tap */
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+
+/* Fix input zoom issue on mobile */
+document.querySelectorAll("input, textarea, select").forEach(el => {
+  el.style.fontSize = "16px";
+});
+
+/* Smooth scrolling */
+document.documentElement.style.scrollBehavior = "smooth";
+
+/* Remove unwanted horizontal scroll */
+document.body.style.overflowX = "hidden";
+
+/* Detect mobile view */
+const isMobile = window.innerWidth <= 768;
+document.body.classList.toggle("mobile-view", isMobile);
+
+/* Safe-area support for notch phones */
+document.body.style.paddingBottom = "env(safe-area-inset-bottom)";
+</script>
+<script>
+/* Fix WebView height issue */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.body.style.height = window.innerHeight + "px";
+  }, 100);
+});
+</script>
+
+</body>
+</html>
